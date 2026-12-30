@@ -71,6 +71,25 @@
   }
 }
 
+.contador {
+  display: flex;
+  align-items: center;
+
+  span {
+    min-width: 24px;
+    text-align: center;
+  }
+
+  ion-button {
+    font-size: 22px;
+  }
+}
+
+.parte {
+  font-size: 17px;
+  color: var(--color-ingreso);
+}
+
 .error {
   margin: 4px 16px;
   text-align: center;

@@ -69,6 +69,14 @@ export interface ReglaReparto {
   partes: ParteReparto[];
 }
 
+export interface Meta {
+  id: string;
+  nombre: string;
+  objetivo: Centimos;
+  /** Cuenta donde se junta el dinero: su saldo es el avance. */
+  cuentaId: string;
+}
+
 /** Todo lo que guarda la app. También será el formato del respaldo JSON. */
 export interface DatosApp {
   version: number;
@@ -76,4 +84,5 @@ export interface DatosApp {
   categorias: Categoria[];
   movimientos: Movimiento[];
   reglas: ReglaReparto[];
+  metas: Meta[];
 }

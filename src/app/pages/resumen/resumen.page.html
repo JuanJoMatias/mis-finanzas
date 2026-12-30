@@ -1,0 +1,40 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Resumen</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="agrupado">
+  <ion-header collapse="condense">
+    <ion-toolbar class="agrupado">
+      <ion-title size="large">Resumen</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <app-selector-mes [(mes)]="mes" />
+
+  @if (hayTerceros()) {
+    <ion-segment class="dueno" [value]="dueno()" (ionChange)="elegirDueno($event.detail.value)">
+      <ion-segment-button value="propio"><ion-label>Mi dinero</ion-label></ion-segment-button>
+      <ion-segment-button value="terceros"><ion-label>De terceros</ion-label></ion-segment-button>
+    </ion-segment>
+  }
+
+  @if (resumen().ingresos === 0 && resumen().gastos === 0) {
+    <p class="vacio">No hay ingresos ni gastos en este mes.</p>
+  } @else {
+    <h3 class="titulo">Ingresos y gastos</h3>
+    <app-barras [barras]="comparacion()" />
+    <p class="diferencia">
+      Diferencia: <strong>{{ resumen().ingresos - resumen().gastos | soles }}</strong>
+    </p>
+
+    @if (resumen().gastos > 0) {
+      <h3 class="titulo">Gastos por categoría</h3>
+      <app-barras [barras]="categorias()" [conPorcentaje]="true" />
+
+      <h3 class="titulo">Gastos por cuenta</h3>
+      <app-barras [barras]="cuentas()" [conPorcentaje]="true" />
+    }
+  }
+</ion-content>

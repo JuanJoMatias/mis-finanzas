@@ -1,7 +1,7 @@
 import { DatosApp } from './finanzas.model';
 
 /** Se aumenta cuando cambia la forma de DatosApp, para poder convertir los datos antiguos. */
-export const VERSION_DATOS = 1;
+export const VERSION_DATOS = 2;
 
 export function crearDatosIniciales(): DatosApp {
   return {
@@ -20,5 +20,6 @@ export function crearDatosIniciales(): DatosApp {
     ],
     movimientos: [],
     reglas: [],
+    metas: [],
   };
 }

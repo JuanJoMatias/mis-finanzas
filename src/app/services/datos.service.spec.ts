@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { crearDatosIniciales } from '../models/datos-iniciales';
-import { Cuenta, DatosApp, Gasto } from '../models/finanzas.model';
+import { Cuenta, DatosApp, Gasto, Ingreso } from '../models/finanzas.model';
 import { DatosService } from './datos.service';
 import { StorageService } from './storage.service';
 
@@ -105,6 +105,26 @@ describe('DatosService', () => {
     expect(servicio.cuentas().map((c) => c.id)).toEqual(['c1']);
   });
 
+  it('guarda y elimina un reparto completo sin tocar lo demás', async () => {
+    const servicio = crearServicio();
+    await servicio.cargar();
+    await servicio.guardarMovimiento(gasto);
+    const parte: Ingreso = {
+      id: 'p1',
+      tipo: 'ingreso',
+      monto: 100,
+      fecha: '2026-01-15',
+      nota: '',
+      cuentaId: 'c1',
+      fuente: 'otro',
+      repartoId: 'r1',
+    };
+    await servicio.agregarMovimientos([parte, { ...parte, id: 'p2', cuentaId: 'c2' }]);
+    expect(servicio.movimientos().map((m) => m.id)).toEqual(['m1', 'p1', 'p2']);
+    await servicio.eliminarReparto('r1');
+    expect(storage.guardado?.movimientos.map((m) => m.id)).toEqual(['m1']);
+  });
+
   it('elimina movimientos', async () => {
     const servicio = crearServicio();
     await servicio.cargar();
@@ -123,6 +143,20 @@ describe('DatosService', () => {
     storage.fallar = false;
     await servicio.guardarCuenta(cuenta);
     expect(servicio.cuentas()).toEqual([cuenta]);
+  });
+
+  it('abre datos de la versión 1 y conserva todo', async () => {
+    const { metas, ...anterior } = { ...crearDatosIniciales(), version: 1, cuentas: [cuenta] };
+    storage.guardado = anterior as DatosApp;
+    const servicio = crearServicio();
+    await servicio.cargar();
+    expect(servicio.errorCarga()).toBe(false);
+    await servicio.guardarMovimiento(gasto);
+    expect(storage.guardado).toEqual({
+      ...crearDatosIniciales(),
+      cuentas: [cuenta],
+      movimientos: [gasto],
+    });
   });
 
   it('no sobrescribe datos de una versión que no entiende', async () => {

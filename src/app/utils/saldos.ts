@@ -24,3 +24,32 @@ export function calcularSaldos(
   }
   return saldos;
 }
+
+export interface GrupoCuentas {
+  titulo: string;
+  cuentas: Cuenta[];
+  total: Centimos;
+}
+
+/** Cuentas activas separadas en dinero propio y de terceros. */
+export function agruparCuentas(
+  cuentas: Cuenta[],
+  saldos: Map<string, Centimos>,
+): { propio: GrupoCuentas; terceros: GrupoCuentas } {
+  const crear = (titulo: string, lista: Cuenta[]): GrupoCuentas => ({
+    titulo,
+    cuentas: lista,
+    total: lista.reduce((suma, c) => suma + (saldos.get(c.id) ?? 0), 0),
+  });
+  const activas = cuentas.filter((c) => !c.archivada);
+  return {
+    propio: crear(
+      'Mi dinero',
+      activas.filter((c) => c.tipo !== 'terceros'),
+    ),
+    terceros: crear(
+      'Dinero de terceros',
+      activas.filter((c) => c.tipo === 'terceros'),
+    ),
+  };
+}
