@@ -4,7 +4,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-logo',
   template: `
-    <svg viewBox="18 18 64 64" aria-hidden="true">
+    <svg viewBox="14.5 16 68 68" aria-hidden="true">
       <path
         d="M68.5 27h-32a13 13 0 0 0-13 13v20a13 13 0 0 0 13 13h32"
         fill="none"
