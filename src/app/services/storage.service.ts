@@ -12,6 +12,11 @@ export class StorageService {
     driverOrder: [Drivers.IndexedDB, Drivers.LocalStorage],
   }).create();
 
+  constructor() {
+    // Pide al navegador que no borre los datos cuando falte espacio.
+    void navigator.storage?.persist?.();
+  }
+
   async leer(): Promise<DatosApp | null> {
     return (await this.db).get(CLAVE);
   }
