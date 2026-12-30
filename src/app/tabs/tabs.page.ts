@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addCircle, home, pieChart, swapHorizontal, wallet } from 'ionicons/icons';
+import { MovimientoFormLauncher } from '../pages/movimientos/movimiento-form.component';
 
 @Component({
   selector: 'app-tabs',
@@ -17,7 +18,7 @@ import { addCircle, home, pieChart, swapHorizontal, wallet } from 'ionicons/icon
           <ion-icon name="swap-horizontal" />
           <ion-label>Movimientos</ion-label>
         </ion-tab-button>
-        <ion-tab-button tab="nuevo" class="nuevo" aria-label="Nuevo movimiento">
+        <ion-tab-button class="nuevo" aria-label="Nuevo movimiento" (click)="formulario.abrir()">
           <ion-icon name="add-circle" />
         </ion-tab-button>
         <ion-tab-button tab="resumen">
@@ -39,6 +40,8 @@ import { addCircle, home, pieChart, swapHorizontal, wallet } from 'ionicons/icon
   `,
 })
 export class TabsPage {
+  protected readonly formulario = inject(MovimientoFormLauncher);
+
   constructor() {
     addIcons({ addCircle, home, pieChart, swapHorizontal, wallet });
   }

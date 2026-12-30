@@ -1,0 +1,173 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cerrar()">Cancelar</ion-button>
+    </ion-buttons>
+    <ion-title>{{ movimiento ? 'Editar' : 'Nuevo' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [strong]="true" [disabled]="!puedeGuardar()" (click)="guardar()">
+        Guardar
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="agrupado">
+  @if (cuentas().length === 0) {
+    <div class="vacio">
+      <h2>Primero crea una cuenta</h2>
+      <p>Cada movimiento sale de una cuenta o entra en ella. Créala en la pestaña Cuentas.</p>
+    </div>
+  } @else {
+    @if (!movimiento) {
+      <ion-segment class="tipos" [value]="tipo()" (ionChange)="elegirTipo($event.detail.value)">
+        @for (t of tipos; track t.valor) {
+          <ion-segment-button [value]="t.valor">
+            <ion-label>{{ t.nombre }}</ion-label>
+          </ion-segment-button>
+        }
+      </ion-segment>
+    }
+
+    <div class="monto" [class]="tipo()">
+      <span>S/</span>
+      <ion-input
+        #campoMonto
+        aria-label="Monto en soles"
+        inputmode="decimal"
+        enterkeyhint="done"
+        placeholder="0.00"
+        [maxlength]="12"
+        [value]="monto()"
+        (ionInput)="monto.set($event.detail.value ?? '')"
+      />
+    </div>
+    @if (montoInvalido()) {
+      <p class="error">Escribe un monto mayor que cero, como 1500 o 20.50</p>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    @switch (tipo()) {
+      @case ('gasto') {
+        <h3 class="titulo">Categoría</h3>
+        <div class="opciones">
+          @for (c of categorias(); track c.id) {
+            <button
+              type="button"
+              class="opcion"
+              [class.elegida]="categoriaId() === c.id"
+              [attr.aria-pressed]="categoriaId() === c.id"
+              (click)="categoriaId.set(c.id)"
+            >
+              <ion-icon [name]="c.icono" aria-hidden="true" />
+              {{ c.nombre }}
+            </button>
+          }
+        </div>
+      }
+      @case ('ingreso') {
+        <h3 class="titulo">Fuente</h3>
+        <div class="opciones">
+          @for (f of fuentes; track f.id) {
+            <button
+              type="button"
+              class="opcion"
+              [class.elegida]="fuente() === f.id"
+              [attr.aria-pressed]="fuente() === f.id"
+              (click)="fuente.set(f.id)"
+            >
+              <ion-icon [name]="f.icono" aria-hidden="true" />
+              {{ f.nombre }}
+            </button>
+          }
+        </div>
+      }
+      @case ('transferencia') {
+        <ion-list [inset]="true">
+          <ion-item>
+            <ion-select
+              label="Desde"
+              placeholder="Elegir"
+              interface="action-sheet"
+              cancelText="Cancelar"
+              [value]="origenId()"
+              (ionChange)="origenId.set($event.detail.value)"
+            >
+              @for (c of cuentas(); track c.id) {
+                <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-select
+              label="Hacia"
+              placeholder="Elegir"
+              interface="action-sheet"
+              cancelText="Cancelar"
+              [value]="destinoId()"
+              (ionChange)="destinoId.set($event.detail.value)"
+            >
+              @for (c of cuentas(); track c.id) {
+                <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        </ion-list>
+        @if (origenId() && origenId() === destinoId()) {
+          <p class="error">Elige dos cuentas distintas</p>
+        }
+      }
+    }
+
+    @if (tipo() !== 'transferencia') {
+      <h3 class="titulo">{{ tipo() === 'gasto' ? 'Sale de' : 'Entra a' }}</h3>
+      <div class="opciones cuentas">
+        @for (c of cuentas(); track c.id) {
+          <button
+            type="button"
+            class="opcion"
+            [class.elegida]="cuentaId() === c.id"
+            [attr.aria-pressed]="cuentaId() === c.id"
+            (click)="elegirCuenta(c.id)"
+          >
+            <ion-icon [name]="c.icono" [style.color]="c.color" aria-hidden="true" />
+            {{ c.nombre }}
+          </button>
+        }
+      </div>
+    }
+
+    <ion-list [inset]="true">
+      <ion-item>
+        <ion-input
+          class="ion-text-right"
+          type="date"
+          label="Fecha"
+          [value]="fecha()"
+          (ionInput)="fecha.set($event.detail.value ?? '')"
+        />
+      </ion-item>
+      <ion-item>
+        <ion-input
+          class="ion-text-right"
+          label="Nota"
+          placeholder="Opcional"
+          autocapitalize="sentences"
+          [maxlength]="100"
+          [value]="nota()"
+          (ionInput)="nota.set($event.detail.value ?? '')"
+        />
+      </ion-item>
+    </ion-list>
+
+    @if (movimiento; as actual) {
+      <ion-list [inset]="true">
+        <ion-item [button]="true" [detail]="false" (click)="eliminar(actual)">
+          <ion-label color="danger">Eliminar movimiento</ion-label>
+        </ion-item>
+      </ion-list>
+    }
+  }
+</ion-content>
