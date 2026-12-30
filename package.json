@@ -21,8 +21,11 @@
     "@ionic/angular": "^9.1.2",
     "@ionic/storage": "^4.0.0",
     "ionicons": "^8.1.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "write-excel-file": "^4.1.24"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",

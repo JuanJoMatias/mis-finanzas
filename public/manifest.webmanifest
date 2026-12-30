@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mis Finanzas",
-  "short_name": "Finanzas",
+  "name": "Cuádrate",
+  "short_name": "Cuádrate",
   "description": "Control personal de cuentas, gastos e ingresos",
   "lang": "es",
   "start_url": "./",

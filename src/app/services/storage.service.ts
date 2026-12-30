@@ -8,6 +8,7 @@ const CLAVE = 'datos';
 @Injectable({ providedIn: 'root' })
 export class StorageService {
   private readonly db = new Storage({
+    // Nombre interno: si cambia, la app no encontraría los datos ya guardados.
     name: 'mis-finanzas',
     driverOrder: [Drivers.IndexedDB, Drivers.LocalStorage],
   }).create();

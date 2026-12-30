@@ -26,6 +26,7 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": ["localforage"],
+            "externalDependencies": ["canvg", "dompurify", "html2canvas"],
             "assets": [
               {
                 "glob": "**/*",

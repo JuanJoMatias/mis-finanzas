@@ -2,6 +2,7 @@ import { VERSION_DATOS } from '../models/datos-iniciales';
 import { DatosApp } from '../models/finanzas.model';
 import { validarPartes } from './reparto';
 
+/** Nombre interno anterior a "Cuádrate": no cambiarlo, o los respaldos ya exportados no servirían. */
 const APP = 'mis-finanzas';
 
 /** Error con un mensaje pensado para mostrarse a la persona. */
@@ -20,7 +21,7 @@ export function leerRespaldo(texto: string): { exportado: Date; datos: DatosApp 
     throw new RespaldoInvalido('El archivo no es un JSON válido.');
   }
   if (archivo?.app !== APP || !esObjeto(archivo.datos)) {
-    throw new RespaldoInvalido('El archivo no es un respaldo de Mis Finanzas.');
+    throw new RespaldoInvalido('El archivo no es un respaldo de Cuádrate.');
   }
   const datos = migrar(archivo.datos as unknown as DatosApp);
   validar(datos);
