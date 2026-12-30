@@ -34,7 +34,7 @@ export interface Barra {
       margin: 16px;
       padding: 6px 16px;
       list-style: none;
-      border-radius: 10px;
+      border-radius: 22px;
       background: var(--ion-item-background, #fff);
     }
 
@@ -67,9 +67,9 @@ export interface Barra {
     }
 
     .barra {
-      height: 8px;
+      height: 10px;
       min-width: 2px;
-      border-radius: 0 4px 4px 0;
+      border-radius: 5px;
     }
 
     .gasto {

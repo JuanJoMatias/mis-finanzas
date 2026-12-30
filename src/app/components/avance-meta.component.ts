@@ -41,16 +41,16 @@ import { SolesPipe } from '../utils/dinero';
     }
 
     .riel {
-      height: 8px;
+      height: 10px;
       margin: 8px 0;
-      border-radius: 4px;
+      border-radius: 5px;
       overflow: hidden;
       background: rgba(127, 127, 127, 0.2);
     }
 
     .barra {
       height: 100%;
-      border-radius: 4px;
+      border-radius: 5px;
       background: var(--ion-color-primary);
     }
 

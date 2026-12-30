@@ -4,32 +4,8 @@
 
 .dia {
   margin: 20px 20px -8px;
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--ion-color-medium);
-}
-
-.icono {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  font-size: 20px;
-  background: rgba(127, 127, 127, 0.18);
-}
-
-.monto {
-  font-size: 17px;
-  color: var(--ion-text-color, #000);
-
-  &.gasto {
-    color: var(--color-gasto);
-  }
-
-  &.ingreso {
-    color: var(--color-ingreso);
-  }
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .vacio {
