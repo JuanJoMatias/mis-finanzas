@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { crearDatosIniciales, VERSION_DATOS } from '../models/datos-iniciales';
 import { Cuenta, DatosApp, Movimiento, ReglaReparto } from '../models/finanzas.model';
 import { usaCuenta } from '../utils/movimientos';
-import { calcularSaldos } from '../utils/saldos';
+import { agruparCuentas, calcularSaldos } from '../utils/saldos';
 import { StorageService } from './storage.service';
 
 type Coleccion = 'cuentas' | 'movimientos' | 'reglas';
@@ -21,6 +21,7 @@ export class DatosService {
   readonly movimientos = computed(() => this.datos().movimientos);
   readonly reglas = computed(() => this.datos().reglas);
   readonly saldos = computed(() => calcularSaldos(this.cuentas(), this.movimientos()));
+  readonly grupos = computed(() => agruparCuentas(this.cuentas(), this.saldos()));
 
   /** Se ejecuta una vez, antes de mostrar la app. */
   async cargar(): Promise<void> {

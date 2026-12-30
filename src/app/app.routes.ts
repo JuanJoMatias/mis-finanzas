@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { EnConstruccionPage } from './pages/en-construccion/en-construccion.page';
 import { TabsPage } from './tabs/tabs.page';
 
 export const routes: Routes = [
@@ -7,13 +6,19 @@ export const routes: Routes = [
     path: '',
     component: TabsPage,
     children: [
-      { path: 'inicio', component: EnConstruccionPage, data: { titulo: 'Inicio' } },
+      {
+        path: 'inicio',
+        loadComponent: () => import('./pages/inicio/inicio.page').then((m) => m.InicioPage),
+      },
       {
         path: 'movimientos',
         loadComponent: () =>
           import('./pages/movimientos/movimientos.page').then((m) => m.MovimientosPage),
       },
-      { path: 'resumen', component: EnConstruccionPage, data: { titulo: 'Resumen' } },
+      {
+        path: 'resumen',
+        loadComponent: () => import('./pages/resumen/resumen.page').then((m) => m.ResumenPage),
+      },
       {
         path: 'cuentas',
         loadComponent: () => import('./pages/cuentas/cuentas.page').then((m) => m.CuentasPage),

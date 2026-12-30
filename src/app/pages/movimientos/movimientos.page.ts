@@ -14,11 +14,11 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { chevronBack, chevronForward } from 'ionicons/icons';
+import { SelectorMesComponent } from '../../components/selector-mes.component';
 import { Movimiento } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
 import { formatearSoles } from '../../utils/dinero';
-import { hoy, moverMes, nombreDia, nombreMes } from '../../utils/fechas';
+import { hoy, nombreDia } from '../../utils/fechas';
 import { agruparPorDia, filtrarMovimientos } from '../../utils/movimientos';
 import { MovimientoFormLauncher } from './movimiento-form.component';
 import { FUENTES, ICONOS_MOVIMIENTO } from './opciones-movimiento';
@@ -26,6 +26,7 @@ import { FUENTES, ICONOS_MOVIMIENTO } from './opciones-movimiento';
 @Component({
   selector: 'app-movimientos',
   imports: [
+    SelectorMesComponent,
     IonButton,
     IonContent,
     IonHeader,
@@ -53,7 +54,6 @@ export class MovimientosPage {
   protected readonly cuentaId = signal<string | null>(null);
   protected readonly categoriaId = signal<string | null>(null);
 
-  protected readonly tituloMes = computed(() => nombreMes(this.mes()));
   protected readonly hayFiltros = computed(() => !!this.cuentaId() || !!this.categoriaId());
 
   private readonly nombresCuenta = computed(
@@ -77,11 +77,7 @@ export class MovimientosPage {
   });
 
   constructor() {
-    addIcons({ chevronBack, chevronForward, ...ICONOS_MOVIMIENTO });
-  }
-
-  protected cambiarMes(cantidad: number): void {
-    this.mes.update((mes) => moverMes(mes, cantidad));
+    addIcons(ICONOS_MOVIMIENTO);
   }
 
   protected quitarFiltros(): void {

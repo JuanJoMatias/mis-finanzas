@@ -1,0 +1,26 @@
+.dueno {
+  width: auto;
+  margin: 4px 16px 0;
+}
+
+.titulo {
+  margin: 24px 20px -8px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ion-color-medium);
+}
+
+.diferencia {
+  margin: -4px 20px 0;
+  color: var(--ion-color-medium);
+
+  strong {
+    color: var(--ion-text-color, #000);
+  }
+}
+
+.vacio {
+  padding: 48px 32px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}

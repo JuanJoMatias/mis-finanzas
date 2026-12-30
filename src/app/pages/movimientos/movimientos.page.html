@@ -11,15 +11,7 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="mes">
-    <ion-button fill="clear" aria-label="Mes anterior" (click)="cambiarMes(-1)">
-      <ion-icon slot="icon-only" name="chevron-back" />
-    </ion-button>
-    <strong>{{ tituloMes() }}</strong>
-    <ion-button fill="clear" aria-label="Mes siguiente" (click)="cambiarMes(1)">
-      <ion-icon slot="icon-only" name="chevron-forward" />
-    </ion-button>
-  </div>
+  <app-selector-mes [(mes)]="mes" />
 
   <ion-list [inset]="true" class="filtros">
     <ion-item>
