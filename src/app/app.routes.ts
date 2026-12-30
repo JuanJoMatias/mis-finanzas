@@ -18,6 +18,10 @@ export const routes: Routes = [
         path: 'cuentas',
         loadComponent: () => import('./pages/cuentas/cuentas.page').then((m) => m.CuentasPage),
       },
+      {
+        path: 'cuentas/reparto',
+        loadComponent: () => import('./pages/reparto/reparto.page').then((m) => m.RepartoPage),
+      },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },

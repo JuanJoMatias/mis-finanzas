@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonButtons,
@@ -10,12 +11,13 @@ import {
   IonLabel,
   IonList,
   IonNote,
+  IonRouterLink,
   IonTitle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add } from 'ionicons/icons';
+import { add, gitBranch } from 'ionicons/icons';
 import { Cuenta } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
 import { SolesPipe } from '../../utils/dinero';
@@ -32,6 +34,7 @@ interface Grupo {
   selector: 'app-cuentas',
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     SolesPipe,
     IonButton,
     IonButtons,
@@ -42,6 +45,7 @@ interface Grupo {
     IonLabel,
     IonList,
     IonNote,
+    IonRouterLink,
     IonTitle,
     IonToolbar,
   ],
@@ -70,7 +74,7 @@ export class CuentasPage {
   });
 
   constructor() {
-    addIcons({ add, ...ICONOS_CUENTA });
+    addIcons({ add, gitBranch, ...ICONOS_CUENTA });
   }
 
   protected async abrir(cuenta?: Cuenta): Promise<void> {

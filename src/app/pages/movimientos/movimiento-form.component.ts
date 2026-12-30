@@ -19,20 +19,23 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonNote,
   IonSegment,
   IonSegmentButton,
   IonSelect,
   IonSelectOption,
   IonTitle,
+  IonToggle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { FuenteIngreso, Movimiento } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
-import { leerSoles } from '../../utils/dinero';
+import { leerSoles, SolesPipe } from '../../utils/dinero';
 import { hoy } from '../../utils/fechas';
 import { sugerirCuenta, usaCuenta } from '../../utils/movimientos';
+import { calcularReparto, MontoRepartido } from '../../utils/reparto';
 import { ICONOS_CUENTA } from '../cuentas/opciones-cuenta';
 import { FUENTES, ICONOS_MOVIMIENTO, TIPOS_MOVIMIENTO } from './opciones-movimiento';
 
@@ -49,12 +52,15 @@ import { FUENTES, ICONOS_MOVIMIENTO, TIPOS_MOVIMIENTO } from './opciones-movimie
     IonItem,
     IonLabel,
     IonList,
+    IonNote,
     IonSegment,
     IonSegmentButton,
     IonSelect,
     IonSelectOption,
     IonTitle,
+    IonToggle,
     IonToolbar,
+    SolesPipe,
   ],
   templateUrl: './movimiento-form.component.html',
   styleUrl: './movimiento-form.component.scss',
@@ -83,6 +89,10 @@ export class MovimientoFormComponent implements OnInit {
   protected readonly error = signal('');
   protected readonly guardando = signal(false);
 
+  protected readonly repartir = signal(true);
+  /** Cuántas veces se aplica el monto fijo, por ejemplo el número de cortes. */
+  protected readonly veces = signal(1);
+
   /** Cuenta que eligió la persona; mientras sea null se usa la propuesta. */
   private readonly cuentaElegida = signal<string | null>(null);
 
@@ -105,6 +115,32 @@ export class MovimientoFormComponent implements OnInit {
   protected readonly montoInvalido = computed(
     () => this.monto().trim() !== '' && !leerSoles(this.monto()),
   );
+
+  /** Regla que aplica a este ingreso. Al editar no se vuelve a repartir. */
+  protected readonly regla = computed(() =>
+    this.tipo() === 'ingreso' && !this.movimiento
+      ? this.datos.reglas().find((r) => r.fuente === this.fuente())
+      : undefined,
+  );
+
+  protected readonly tieneMontoFijo = computed(
+    () => this.regla()?.partes.some((p) => p.tipo === 'fijo') ?? false,
+  );
+
+  protected readonly reparto = computed<{ partes: MontoRepartido[]; error: string } | null>(() => {
+    const regla = this.regla();
+    if (!regla || !this.repartir()) return null;
+    const activas = new Set(this.cuentas().map((c) => c.id));
+    if (regla.partes.some((p) => !activas.has(p.cuentaId))) {
+      return { partes: [], error: 'Una cuenta de la regla está archivada. Cambia la regla.' };
+    }
+    const monto = leerSoles(this.monto());
+    if (!monto) return { partes: [], error: '' };
+    const partes = calcularReparto(monto, regla.partes, this.tieneMontoFijo() ? this.veces() : 1);
+    return partes
+      ? { partes, error: '' }
+      : { partes: [], error: 'El monto no alcanza para la parte fija de la regla' };
+  });
 
   /** El movimiento listo para guardar, o null si falta algún dato. */
   private readonly resultado = computed<Movimiento | null>(() => {
@@ -139,7 +175,12 @@ export class MovimientoFormComponent implements OnInit {
     }
   });
 
-  protected readonly puedeGuardar = computed(() => this.resultado() !== null && !this.guardando());
+  protected readonly puedeGuardar = computed(() => {
+    const reparto = this.reparto();
+    return (
+      !this.guardando() && this.resultado() !== null && (!reparto || reparto.partes.length > 0)
+    );
+  });
 
   constructor() {
     addIcons({ ...ICONOS_CUENTA, ...ICONOS_MOVIMIENTO });
@@ -171,6 +212,14 @@ export class MovimientoFormComponent implements OnInit {
     this.cuentaElegida.set(null);
   }
 
+  protected cambiarVeces(cantidad: number): void {
+    this.veces.update((veces) => Math.max(1, veces + cantidad));
+  }
+
+  protected nombreCuenta(id: string): string {
+    return this.cuentas().find((c) => c.id === id)?.nombre ?? '';
+  }
+
   protected elegirCuenta(id: string): void {
     this.cuentaElegida.set(id);
   }
@@ -181,25 +230,39 @@ export class MovimientoFormComponent implements OnInit {
 
   protected async guardar(): Promise<void> {
     const resultado = this.resultado();
-    if (!resultado || this.guardando()) return;
+    if (!resultado || !this.puedeGuardar()) return;
+    const reparto = this.reparto();
+    if (reparto && resultado.tipo === 'ingreso') {
+      const repartoId = crypto.randomUUID();
+      await this.ejecutar(() =>
+        this.datos.agregarMovimientos(
+          reparto.partes.map((p) => ({ ...resultado, ...p, id: crypto.randomUUID(), repartoId })),
+        ),
+      );
+      return;
+    }
     await this.ejecutar(() =>
       this.datos.guardarMovimiento({ ...resultado, id: resultado.id || crypto.randomUUID() }),
     );
   }
 
   protected async eliminar(movimiento: Movimiento): Promise<void> {
+    const repartoId = movimiento.tipo === 'ingreso' ? movimiento.repartoId : undefined;
     const alerta = await this.alertas.create({
       header: '¿Eliminar este movimiento?',
       message: 'El saldo de la cuenta se corregirá. No se puede deshacer.',
       buttons: [
+        { text: repartoId ? 'Eliminar solo esta parte' : 'Eliminar', role: 'destructive' },
+        ...(repartoId ? [{ text: 'Eliminar todo el reparto', role: 'reparto' }] : []),
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Eliminar', role: 'destructive' },
       ],
     });
     await alerta.present();
     const { role } = await alerta.onDidDismiss();
     if (role === 'destructive') {
       await this.ejecutar(() => this.datos.eliminarMovimiento(movimiento.id));
+    } else if (role === 'reparto' && repartoId) {
+      await this.ejecutar(() => this.datos.eliminarReparto(repartoId));
     }
   }
 

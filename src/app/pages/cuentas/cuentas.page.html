@@ -33,6 +33,15 @@
     </div>
   }
 
+  @if (grupos().length > 0) {
+    <ion-list [inset]="true" class="reparto">
+      <ion-item [button]="true" routerLink="/cuentas/reparto">
+        <ion-icon slot="start" name="git-branch" color="primary" aria-hidden="true" />
+        <ion-label>Reparto de ingresos</ion-label>
+      </ion-item>
+    </ion-list>
+  }
+
   @if (archivadas().length > 0) {
     <ion-button
       class="ver-archivadas"

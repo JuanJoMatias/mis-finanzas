@@ -59,6 +59,20 @@ export class DatosService {
     return this.guardarEn('movimientos', movimiento);
   }
 
+  /** Guarda todas las partes de un reparto a la vez: o entran todas o ninguna. */
+  agregarMovimientos(nuevos: Movimiento[]): Promise<void> {
+    return this.cambiar((datos) => ({ ...datos, movimientos: [...datos.movimientos, ...nuevos] }));
+  }
+
+  eliminarReparto(repartoId: string): Promise<void> {
+    return this.cambiar((datos) => ({
+      ...datos,
+      movimientos: datos.movimientos.filter(
+        (m) => m.tipo !== 'ingreso' || m.repartoId !== repartoId,
+      ),
+    }));
+  }
+
   eliminarMovimiento(id: string): Promise<void> {
     return this.cambiar((datos) => ({
       ...datos,
@@ -68,6 +82,13 @@ export class DatosService {
 
   guardarRegla(regla: ReglaReparto): Promise<void> {
     return this.guardarEn('reglas', regla);
+  }
+
+  eliminarRegla(id: string): Promise<void> {
+    return this.cambiar((datos) => ({
+      ...datos,
+      reglas: datos.reglas.filter((r) => r.id !== id),
+    }));
   }
 
   /** Reemplaza el elemento con el mismo id o, si no existe, lo agrega. */

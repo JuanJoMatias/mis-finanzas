@@ -121,7 +121,49 @@
       }
     }
 
-    @if (tipo() !== 'transferencia') {
+    @if (regla()) {
+      <ion-list [inset]="true">
+        <ion-item>
+          <ion-toggle [checked]="repartir()" (ionChange)="repartir.set($event.detail.checked)">
+            Reparto automático
+          </ion-toggle>
+        </ion-item>
+        @if (reparto(); as r) {
+          @if (tieneMontoFijo()) {
+            <ion-item>
+              <ion-label>{{ fuente() === 'barberia' ? 'Cortes' : 'Veces' }}</ion-label>
+              <div slot="end" class="contador">
+                <ion-button
+                  fill="clear"
+                  aria-label="Quitar uno"
+                  [disabled]="veces() === 1"
+                  (click)="cambiarVeces(-1)"
+                  >−</ion-button
+                >
+                <span>{{ veces() }}</span>
+                <ion-button fill="clear" aria-label="Agregar uno" (click)="cambiarVeces(1)"
+                  >+</ion-button
+                >
+              </div>
+            </ion-item>
+          }
+          @for (parte of r.partes; track parte.cuentaId) {
+            <ion-item>
+              <ion-label>{{ nombreCuenta(parte.cuentaId) }}</ion-label>
+              <ion-note slot="end" class="parte">{{ parte.monto | soles }}</ion-note>
+            </ion-item>
+          } @empty {
+            <ion-item>
+              <ion-label class="ion-text-wrap" [color]="r.error ? 'danger' : 'medium'">
+                {{ r.error || 'Escribe el monto para ver cómo se reparte' }}
+              </ion-label>
+            </ion-item>
+          }
+        }
+      </ion-list>
+    }
+
+    @if (tipo() !== 'transferencia' && !reparto()) {
       <h3 class="titulo">{{ tipo() === 'gasto' ? 'Sale de' : 'Entra a' }}</h3>
       <div class="opciones cuentas">
         @for (c of cuentas(); track c.id) {

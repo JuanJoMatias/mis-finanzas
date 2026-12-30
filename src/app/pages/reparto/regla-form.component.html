@@ -1,0 +1,99 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cerrar()">Cancelar</ion-button>
+    </ion-buttons>
+    <ion-title>{{ nombreFuente }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [strong]="true" [disabled]="!!pendiente()" (click)="guardar()"
+        >Guardar</ion-button
+      >
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="agrupado">
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  @for (parte of partes(); track $index) {
+    <ion-list [inset]="true" class="parte">
+      <ion-item>
+        <ion-select
+          label="Cuenta"
+          placeholder="Elegir"
+          interface="action-sheet"
+          cancelText="Cancelar"
+          [value]="parte.cuentaId"
+          (ionChange)="cambiar($index, { cuentaId: $event.detail.value })"
+        >
+          @for (c of cuentas(); track c.id) {
+            <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          label="Recibe"
+          interface="action-sheet"
+          cancelText="Cancelar"
+          [value]="parte.tipo"
+          (ionChange)="cambiar($index, { tipo: $event.detail.value, valor: '' })"
+        >
+          <ion-select-option value="porcentaje">Un porcentaje</ion-select-option>
+          <ion-select-option value="fijo">Un monto fijo</ion-select-option>
+          <ion-select-option value="resto">El resto</ion-select-option>
+        </ion-select>
+      </ion-item>
+      @if (parte.tipo !== 'resto') {
+        <ion-item>
+          <ion-input
+            class="ion-text-right"
+            [label]="parte.tipo === 'fijo' ? 'Monto (S/)' : 'Porcentaje (%)'"
+            [attr.inputmode]="parte.tipo === 'fijo' ? 'decimal' : 'numeric'"
+            [placeholder]="parte.tipo === 'fijo' ? '0.00' : '0'"
+            [maxlength]="parte.tipo === 'fijo' ? 12 : 3"
+            [value]="parte.valor"
+            (ionInput)="cambiar($index, { valor: $event.detail.value ?? '' })"
+          />
+        </ion-item>
+      }
+      @if (partes().length > 1) {
+        <ion-item [button]="true" [detail]="false" (click)="quitar($index)">
+          <ion-label color="danger">Quitar</ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-list [inset]="true">
+    <ion-item [button]="true" [detail]="false" (click)="agregar()">
+      <ion-label color="primary">Agregar otra cuenta</ion-label>
+    </ion-item>
+  </ion-list>
+
+  @if (pendiente(); as falta) {
+    <p class="aviso">{{ falta }}</p>
+  } @else {
+    <h3 class="titulo">Ejemplo con {{ montoEjemplo | soles }}</h3>
+    <ion-list [inset]="true">
+      @for (p of ejemplo(); track p.cuentaId) {
+        <ion-item>
+          <ion-label>{{ p.nombre }}</ion-label>
+          <ion-note slot="end">{{ p.monto | soles }}</ion-note>
+        </ion-item>
+      } @empty {
+        <ion-item><ion-label>Este ejemplo no alcanza para los montos fijos</ion-label></ion-item>
+      }
+    </ion-list>
+  }
+
+  @if (regla(); as actual) {
+    <ion-list [inset]="true">
+      <ion-item [button]="true" [detail]="false" (click)="eliminar(actual)">
+        <ion-label color="danger">Eliminar esta regla</ion-label>
+      </ion-item>
+    </ion-list>
+  }
+</ion-content>

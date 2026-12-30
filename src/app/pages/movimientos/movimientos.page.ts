@@ -110,7 +110,7 @@ export class MovimientosPage {
           movimiento,
           icono: fuente?.icono ?? 'cash',
           titulo: `Ingreso: ${fuente?.nombre ?? 'Otro'}`,
-          detalle: cuenta(movimiento.cuentaId),
+          detalle: cuenta(movimiento.cuentaId) + (movimiento.repartoId ? ' · Reparto' : ''),
           monto: `+ ${monto}`,
         };
       }
