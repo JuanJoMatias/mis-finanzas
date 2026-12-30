@@ -12,11 +12,15 @@
 /* Listas agrupadas al estilo de Ajustes de iPhone: tarjetas más claras que el fondo. */
 :root {
   --fondo-agrupado: #f2f2f7;
+  --color-gasto: #c9414f;
+  --color-ingreso: #23804f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --fondo-agrupado: #000;
+    --color-gasto: #f08a94;
+    --color-ingreso: #6fce9b;
   }
 
   :root.ios {

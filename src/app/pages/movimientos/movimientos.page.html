@@ -1,0 +1,86 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Movimientos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="agrupado">
+  <ion-header collapse="condense">
+    <ion-toolbar class="agrupado">
+      <ion-title size="large">Movimientos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="mes">
+    <ion-button fill="clear" aria-label="Mes anterior" (click)="cambiarMes(-1)">
+      <ion-icon slot="icon-only" name="chevron-back" />
+    </ion-button>
+    <strong>{{ tituloMes() }}</strong>
+    <ion-button fill="clear" aria-label="Mes siguiente" (click)="cambiarMes(1)">
+      <ion-icon slot="icon-only" name="chevron-forward" />
+    </ion-button>
+  </div>
+
+  <ion-list [inset]="true" class="filtros">
+    <ion-item>
+      <ion-select
+        label="Cuenta"
+        interface="action-sheet"
+        cancelText="Cancelar"
+        [value]="cuentaId()"
+        (ionChange)="cuentaId.set($event.detail.value)"
+      >
+        <ion-select-option [value]="null">Todas</ion-select-option>
+        @for (c of cuentas(); track c.id) {
+          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select
+        label="Categoría"
+        interface="action-sheet"
+        cancelText="Cancelar"
+        [value]="categoriaId()"
+        (ionChange)="categoriaId.set($event.detail.value)"
+      >
+        <ion-select-option [value]="null">Todas</ion-select-option>
+        @for (c of categorias(); track c.id) {
+          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  </ion-list>
+
+  @for (dia of dias(); track dia.fecha) {
+    <h3 class="dia">{{ dia.titulo }}</h3>
+    <ion-list [inset]="true">
+      @for (fila of dia.filas; track fila.movimiento.id) {
+        <ion-item [button]="true" [detail]="false" (click)="formulario.abrir(fila.movimiento)">
+          <div slot="start" class="icono">
+            <ion-icon [name]="fila.icono" aria-hidden="true" />
+          </div>
+          <ion-label>
+            <h2>{{ fila.titulo }}</h2>
+            <p>{{ fila.detalle }}</p>
+            @if (fila.movimiento.nota) {
+              <p>{{ fila.movimiento.nota }}</p>
+            }
+          </ion-label>
+          <ion-note slot="end" class="monto" [class]="fila.movimiento.tipo">{{
+            fila.monto
+          }}</ion-note>
+        </ion-item>
+      }
+    </ion-list>
+  } @empty {
+    <div class="vacio">
+      @if (hayFiltros()) {
+        <p>No hay movimientos con estos filtros en este mes.</p>
+        <ion-button fill="clear" (click)="quitarFiltros()">Quitar filtros</ion-button>
+      } @else {
+        <p>No hay movimientos en este mes. Usa el botón + para registrar uno.</p>
+      }
+    </div>
+  }
+</ion-content>

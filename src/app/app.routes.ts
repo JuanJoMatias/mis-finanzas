@@ -8,8 +8,11 @@ export const routes: Routes = [
     component: TabsPage,
     children: [
       { path: 'inicio', component: EnConstruccionPage, data: { titulo: 'Inicio' } },
-      { path: 'movimientos', component: EnConstruccionPage, data: { titulo: 'Movimientos' } },
-      { path: 'nuevo', component: EnConstruccionPage, data: { titulo: 'Nuevo movimiento' } },
+      {
+        path: 'movimientos',
+        loadComponent: () =>
+          import('./pages/movimientos/movimientos.page').then((m) => m.MovimientosPage),
+      },
       { path: 'resumen', component: EnConstruccionPage, data: { titulo: 'Resumen' } },
       {
         path: 'cuentas',

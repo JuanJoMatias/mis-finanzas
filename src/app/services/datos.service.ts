@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { crearDatosIniciales, VERSION_DATOS } from '../models/datos-iniciales';
 import { Cuenta, DatosApp, Movimiento, ReglaReparto } from '../models/finanzas.model';
+import { usaCuenta } from '../utils/movimientos';
 import { calcularSaldos } from '../utils/saldos';
 import { StorageService } from './storage.service';
 
@@ -44,12 +45,12 @@ export class DatosService {
 
   /** Una cuenta con movimientos o reglas no se elimina: se archiva para no perder el historial. */
   cuentaEnUso(id: string): boolean {
-    return usaCuenta(this.datos(), id);
+    return cuentaTieneUso(this.datos(), id);
   }
 
   eliminarCuenta(id: string): Promise<void> {
     return this.cambiar((datos) => {
-      if (usaCuenta(datos, id)) throw new Error('La cuenta está en uso');
+      if (cuentaTieneUso(datos, id)) throw new Error('La cuenta está en uso');
       return { ...datos, cuentas: datos.cuentas.filter((c) => c.id !== id) };
     });
   }
@@ -99,12 +100,9 @@ export class DatosService {
   }
 }
 
-function usaCuenta(datos: DatosApp, id: string): boolean {
+function cuentaTieneUso(datos: DatosApp, id: string): boolean {
   return (
-    datos.movimientos.some((m) =>
-      m.tipo === 'transferencia'
-        ? m.cuentaOrigenId === id || m.cuentaDestinoId === id
-        : m.cuentaId === id,
-    ) || datos.reglas.some((r) => r.partes.some((p) => p.cuentaId === id))
+    datos.movimientos.some((m) => usaCuenta(m, id)) ||
+    datos.reglas.some((r) => r.partes.some((p) => p.cuentaId === id))
   );
 }
