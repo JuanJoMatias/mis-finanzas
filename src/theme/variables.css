@@ -1,34 +1,131 @@
-/**
- * Ionic Dark Theme
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
 
-/* Listas agrupadas al estilo de Ajustes de iPhone: tarjetas más claras que el fondo. */
+/* Marca de Cuádrate: el azul noche va en superficies y el verde, en lo que se puede tocar. */
 :root {
-  --fondo-agrupado: #f2f2f7;
+  --marca-principal: #000a2e;
+  --marca-acento: #33cca6;
+  --marca-degradado: linear-gradient(145deg, #12297a, #000a2e 80%);
+
+  --letra-marca: 'Sora Variable', system-ui, sans-serif;
+
+  --fondo-agrupado: #eef1f7;
   --color-gasto: #c9414f;
-  --color-ingreso: #23804f;
+  --color-ingreso: #0b7d64;
+}
+
+:root,
+:root.ios {
+  /* El verde de la marca, más oscuro para que se lea sobre blanco. */
+  --ion-color-primary: #0b7d64;
+  --ion-color-primary-rgb: 11, 125, 100;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a6e58;
+  --ion-color-primary-tint: #238a74;
+
+  --ion-text-color: #0a1024;
+  --ion-text-color-rgb: 10, 16, 36;
+  --ion-tab-bar-background: #fff;
+  --ion-tab-bar-color: #6a7186;
+  --ion-tab-bar-color-selected: #0b7d64;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo-agrupado: #000;
+    --fondo-agrupado: #050817;
     --color-gasto: #f08a94;
-    --color-ingreso: #6fce9b;
+    --color-ingreso: #5fdcb9;
   }
 
+  :root,
   :root.ios {
-    --ion-item-background: #1c1c1e;
+    --ion-color-primary: #33cca6;
+    --ion-color-primary-rgb: 51, 204, 166;
+    --ion-color-primary-contrast: #000a2e;
+    --ion-color-primary-contrast-rgb: 0, 10, 46;
+    --ion-color-primary-shade: #2db492;
+    --ion-color-primary-tint: #47d1af;
+
+    --ion-background-color: #050817;
+    --ion-background-color-rgb: 5, 8, 23;
+    --ion-text-color: #f3f5fb;
+    --ion-text-color-rgb: 243, 245, 251;
+    --ion-item-background: #121a33;
+    --ion-toolbar-background: #0a1024;
+    --ion-tab-bar-background: #18213f;
+    --ion-tab-bar-color: #a3abc2;
+    --ion-tab-bar-color-selected: #33cca6;
+  }
+
+  :root.ios ion-modal {
+    --ion-background-color: #0a1024;
+    --ion-toolbar-background: #121a33;
+    --ion-item-background: #18213f;
+    --fondo-agrupado: #0a1024;
   }
 }
 
 ion-content.agrupado,
 ion-content.agrupado ion-header.header-collapse-condense ion-toolbar.agrupado {
   --background: var(--fondo-agrupado);
+}
+
+/* Espacio para la barra inferior, que flota. */
+ion-tabs ion-content {
+  --padding-bottom: calc(96px + var(--ion-safe-area-bottom, 0px));
+}
+
+ion-title,
+h1,
+h2,
+h3,
+strong,
+ion-note {
+  font-family: var(--letra-marca);
+}
+
+ion-note,
+strong {
+  font-variant-numeric: tabular-nums;
+}
+
+ion-item h2,
+ion-note {
+  font-weight: 600;
+}
+
+ion-list.list-ios.list-inset {
+  border-radius: 22px;
+}
+
+ion-button:not([fill]) {
+  --border-radius: 16px;
+  font-weight: 600;
+}
+
+.cuadro-icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  font-size: 20px;
+  color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+.monto.gasto {
+  color: var(--color-gasto);
+}
+
+.monto.ingreso {
+  color: var(--color-ingreso);
+}
+
+ion-note.monto {
+  font-size: 16px;
+}
+
+ion-note.monto.transferencia {
+  color: inherit;
 }

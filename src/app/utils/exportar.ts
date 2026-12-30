@@ -7,7 +7,7 @@ import { Reporte } from './reporte';
 export async function crearExcel(reporte: Reporte): Promise<Blob> {
   const { default: escribir } = await import('write-excel-file/universal-single-thread');
   const titulos = (...textos: string[]) =>
-    textos.map((value) => ({ value, fontWeight: 'bold' as const, backgroundColor: '#dbe6ff' }));
+    textos.map((value) => ({ value, fontWeight: 'bold' as const, backgroundColor: '#c9f2e7' }));
   const soles = (centimos: number) => ({ value: centimos / 100, format: '"S/" #,##0.00' });
   const negrita = (value: string) => ({ value, fontWeight: 'bold' as const });
 
@@ -64,7 +64,7 @@ export async function crearPdf(reporte: Reporte): Promise<Blob> {
   const estilo = {
     margin: { left: 14, right: 14, bottom: 18 },
     styles: { fontSize: 9, textColor: 40 },
-    headStyles: { fillColor: '#2f62d9', textColor: 255 },
+    headStyles: { fillColor: '#000a2e', textColor: 255 },
   };
   let y = 20;
   const tabla = (titulo: string, head: string[], body: string[][], derecha: number[]) => {

@@ -46,25 +46,7 @@
 
   @for (dia of dias(); track dia.fecha) {
     <h3 class="dia">{{ dia.titulo }}</h3>
-    <ion-list [inset]="true">
-      @for (fila of dia.filas; track fila.movimiento.id) {
-        <ion-item [button]="true" [detail]="false" (click)="formulario.abrir(fila.movimiento)">
-          <div slot="start" class="icono">
-            <ion-icon [name]="fila.icono" aria-hidden="true" />
-          </div>
-          <ion-label>
-            <h2>{{ fila.titulo }}</h2>
-            <p>{{ fila.detalle }}</p>
-            @if (fila.movimiento.nota) {
-              <p>{{ fila.movimiento.nota }}</p>
-            }
-          </ion-label>
-          <ion-note slot="end" class="monto" [class]="fila.movimiento.tipo">{{
-            fila.monto
-          }}</ion-note>
-        </ion-item>
-      }
-    </ion-list>
+    <app-lista-movimientos [movimientos]="dia.movimientos" />
   } @empty {
     <div class="vacio">
       @if (hayFiltros()) {

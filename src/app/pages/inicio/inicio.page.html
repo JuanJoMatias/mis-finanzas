@@ -1,49 +1,40 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Inicio</ion-title>
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="cabecera">
+    <ion-title class="marca"><app-logo /> cuádrate</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="agrupado">
-  <ion-header collapse="condense">
-    <ion-toolbar class="agrupado">
-      <ion-title size="large">Inicio</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
   @if (gruposConCuentas().length === 0) {
     <div class="vacio">
+      <app-logo />
       <h2>Empieza por tus cuentas</h2>
       <p>Cuando agregues una, aquí verás cuánto tienes y cómo va tu mes.</p>
       <ion-button routerLink="/cuentas">Ir a Cuentas</ion-button>
     </div>
   } @else {
-    <section class="saldo-total">
+    <section class="saldo">
+      <app-logo [unColor]="true" />
       <p>Mi dinero</p>
-      <strong>{{ grupos().propio.total | soles }}</strong>
+      <strong class="total">{{ grupos().propio.total | soles }}</strong>
       @if (grupos().terceros.cuentas.length > 0) {
         <p>
           De terceros: {{ grupos().terceros.total | soles }} · Total:
           {{ grupos().propio.total + grupos().terceros.total | soles }}
         </p>
       }
+      <a class="mes" routerLink="/resumen">
+        <span>
+          <ion-icon name="arrow-down" aria-hidden="true" /> Ingresos
+          <strong>{{ resumen().ingresos | soles }}</strong>
+        </span>
+        <span>
+          <ion-icon name="arrow-up" aria-hidden="true" /> Gastos
+          <strong>{{ resumen().gastos | soles }}</strong>
+        </span>
+      </a>
+      <p>{{ tituloMes() }} · Diferencia: {{ resumen().ingresos - resumen().gastos | soles }}</p>
     </section>
-
-    <h3 class="titulo">{{ tituloMes() }}, solo mi dinero</h3>
-    <ion-list [inset]="true">
-      <ion-item>
-        <ion-label>Ingresos</ion-label>
-        <ion-note slot="end" class="ingreso">{{ resumen().ingresos | soles }}</ion-note>
-      </ion-item>
-      <ion-item>
-        <ion-label>Gastos</ion-label>
-        <ion-note slot="end" class="gasto">{{ resumen().gastos | soles }}</ion-note>
-      </ion-item>
-      <ion-item [button]="true" routerLink="/resumen">
-        <ion-label>Diferencia</ion-label>
-        <ion-note slot="end">{{ resumen().ingresos - resumen().gastos | soles }}</ion-note>
-      </ion-item>
-    </ion-list>
 
     @if (avances().length > 0) {
       <h3 class="titulo">Metas</h3>
@@ -56,17 +47,24 @@
       </ion-list>
     }
 
+    @if (ultimos().length > 0) {
+      <h3 class="titulo">Últimos movimientos</h3>
+      <app-lista-movimientos [movimientos]="ultimos()" />
+    }
+
     @for (grupo of gruposConCuentas(); track grupo.titulo) {
       <h3 class="titulo">{{ grupo.titulo }}</h3>
       <ion-list [inset]="true">
         @for (cuenta of grupo.cuentas; track cuenta.id) {
           <ion-item>
-            <ion-icon
+            <div
               slot="start"
-              [name]="cuenta.icono"
-              [style.color]="cuenta.color"
-              aria-hidden="true"
-            />
+              class="cuadro-icono"
+              [style.background]="cuenta.color"
+              [style.color]="colorSobre(cuenta.color)"
+            >
+              <ion-icon [name]="cuenta.icono" aria-hidden="true" />
+            </div>
             <ion-label>
               <h2>{{ cuenta.nombre }}</h2>
               @if (cuenta.destino) {

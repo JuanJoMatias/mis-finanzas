@@ -6,14 +6,21 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050817" />
     <meta name="apple-mobile-web-app-title" content="Cuádrate" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>
   <body>
-    <app-root></app-root>
+    <!-- Se ve solo mientras carga la app, que luego lo reemplaza. -->
+    <app-root>
+      <div
+        style="position: fixed; inset: 0; display: grid; place-items: center; background: #000a2e"
+      >
+        <img src="icons/logo.svg" width="112" height="112" alt="Cuádrate" />
+      </div>
+    </app-root>
   </body>
 </html>
