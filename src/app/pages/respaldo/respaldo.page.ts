@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   AlertController,
   IonBackButton,
@@ -8,11 +8,15 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonSelect,
+  IonSelectOption,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { DatosService } from '../../services/datos.service';
-import { hoy } from '../../utils/fechas';
+import { crearExcel, crearPdf, descargar } from '../../utils/exportar';
+import { hoy, nombreMes } from '../../utils/fechas';
+import { crearReporte, mesesConMovimientos } from '../../utils/reporte';
 import { crearRespaldo, leerRespaldo, RespaldoInvalido } from '../../utils/respaldo';
 
 @Component({
@@ -25,6 +29,8 @@ import { crearRespaldo, leerRespaldo, RespaldoInvalido } from '../../utils/respa
     IonItem,
     IonLabel,
     IonList,
+    IonSelect,
+    IonSelectOption,
     IonTitle,
     IonToolbar,
   ],
@@ -34,17 +40,17 @@ import { crearRespaldo, leerRespaldo, RespaldoInvalido } from '../../utils/respa
         <ion-buttons slot="start">
           <ion-back-button defaultHref="/cuentas" text="Cuentas" />
         </ion-buttons>
-        <ion-title>Respaldo</ion-title>
+        <ion-title>Respaldo y exportar</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="agrupado">
       <p class="ayuda">
         Tus datos viven solo en este dispositivo. Si lo pierdes o borras los datos del navegador, se
-        pierden. Exporta un respaldo cada cierto tiempo y guárdalo en otro lugar.
+        pierden. Guarda un respaldo cada cierto tiempo en otro lugar.
       </p>
       <ion-list [inset]="true">
         <ion-item [button]="true" [detail]="false" (click)="exportar()">
-          <ion-label color="primary">Exportar mis datos</ion-label>
+          <ion-label color="primary">Guardar un respaldo</ion-label>
         </ion-item>
         <ion-item [button]="true" [detail]="false" (click)="selector.click()">
           <ion-label color="primary">Importar un respaldo</ion-label>
@@ -60,9 +66,32 @@ import { crearRespaldo, leerRespaldo, RespaldoInvalido } from '../../utils/respa
       @if (mensaje(); as m) {
         <p class="ayuda" [class.error]="m.error" role="status">{{ m.texto }}</p>
       }
+
+      <p class="ayuda">Para leer, imprimir o compartir. Estos archivos no sirven para restaurar.</p>
+      <ion-list [inset]="true">
+        <ion-item>
+          <ion-select
+            label="Periodo"
+            interface="action-sheet"
+            cancelText="Cancelar"
+            [value]="mes()"
+            (ionChange)="mes.set($event.detail.value)"
+          >
+            <ion-select-option value="">Todo el historial</ion-select-option>
+            @for (opcion of meses(); track opcion.valor) {
+              <ion-select-option [value]="opcion.valor">{{ opcion.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-item [button]="true" [detail]="false" [disabled]="creando()" (click)="reporte('xlsx')">
+          <ion-label color="primary">Descargar Excel</ion-label>
+        </ion-item>
+        <ion-item [button]="true" [detail]="false" [disabled]="creando()" (click)="reporte('pdf')">
+          <ion-label color="primary">Descargar PDF</ion-label>
+        </ion-item>
+      </ion-list>
       <p class="ayuda">
-        El archivo contiene tus cuentas y movimientos sin cifrar: no lo compartas ni lo subas a tu
-        repositorio.
+        Los archivos muestran tus cuentas y movimientos a quien los abra: compártelos con cuidado.
       </p>
     </ion-content>
   `,
@@ -83,15 +112,32 @@ export class RespaldoPage {
   private readonly alertas = inject(AlertController);
 
   protected readonly mensaje = signal<{ texto: string; error: boolean } | null>(null);
+  protected readonly creando = signal(false);
+  protected readonly mes = signal('');
+  protected readonly meses = computed(() =>
+    mesesConMovimientos(this.datos.movimientos()).map((valor) => ({
+      valor,
+      nombre: nombreMes(valor),
+    })),
+  );
 
   protected exportar(): void {
     const archivo = new Blob([crearRespaldo(this.datos.todo())], { type: 'application/json' });
-    const enlace = document.createElement('a');
-    enlace.href = URL.createObjectURL(archivo);
-    enlace.download = `mis-finanzas-${hoy()}.json`;
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 10_000);
-    this.mostrar(`Se descargó ${enlace.download}.`);
+    this.entregar(archivo, `cuadrate-respaldo-${hoy()}.json`);
+  }
+
+  protected async reporte(formato: 'xlsx' | 'pdf'): Promise<void> {
+    this.creando.set(true);
+    try {
+      const reporte = crearReporte(this.datos.todo(), this.mes());
+      const archivo = await (formato === 'pdf' ? crearPdf(reporte) : crearExcel(reporte));
+      this.entregar(archivo, `cuadrate-${this.mes() || 'todo'}.${formato}`);
+    } catch (error) {
+      console.error(error);
+      this.mostrar('No se pudo crear el archivo. Inténtalo otra vez.', true);
+    } finally {
+      this.creando.set(false);
+    }
   }
 
   protected async importar(selector: HTMLInputElement): Promise<void> {
@@ -131,6 +177,11 @@ export class RespaldoPage {
       `${cuentas} ${cuentas === 1 ? 'cuenta' : 'cuentas'} y ` +
       `${movimientos} ${movimientos === 1 ? 'movimiento' : 'movimientos'}`
     );
+  }
+
+  private entregar(archivo: Blob, nombre: string): void {
+    descargar(archivo, nombre);
+    this.mostrar(`Se descargó ${nombre}.`);
   }
 
   private mostrar(texto: string, error = false): void {

@@ -20,6 +20,7 @@ import { addIcons } from 'ionicons';
 import { add, flag, gitBranch, save } from 'ionicons/icons';
 import { Cuenta } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
+import { colorSobre } from '../../utils/color';
 import { SolesPipe } from '../../utils/dinero';
 import { CuentaFormComponent } from './cuenta-form.component';
 import { ICONOS_CUENTA } from './opciones-cuenta';
@@ -50,6 +51,7 @@ export class CuentasPage {
   private readonly datos = inject(DatosService);
   private readonly modales = inject(ModalController);
 
+  protected readonly colorSobre = colorSobre;
   protected readonly saldos = this.datos.saldos;
   protected readonly verArchivadas = signal(false);
   protected readonly archivadas = computed(() => this.datos.cuentas().filter((c) => c.archivada));

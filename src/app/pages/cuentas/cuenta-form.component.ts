@@ -19,6 +19,8 @@ import {
 } from '@ionic/angular';
 import { Cuenta, TipoCuenta } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
+import { SelectorColorComponent } from '../../components/selector-color.component';
+import { colorSobre } from '../../utils/color';
 import { leerSoles } from '../../utils/dinero';
 import { COLORES_CUENTA, ICONOS_CUENTA, TIPOS_CUENTA } from './opciones-cuenta';
 
@@ -39,6 +41,7 @@ import { COLORES_CUENTA, ICONOS_CUENTA, TIPOS_CUENTA } from './opciones-cuenta';
     IonSelectOption,
     IonTitle,
     IonToolbar,
+    SelectorColorComponent,
   ],
   templateUrl: './cuenta-form.component.html',
   styleUrl: './cuenta-form.component.scss',
@@ -55,6 +58,8 @@ export class CuentaFormComponent implements OnInit {
   protected readonly colores = COLORES_CUENTA;
   protected readonly iconos = Object.keys(ICONOS_CUENTA);
   protected readonly error = signal('');
+  protected readonly paleta = signal(false);
+  protected readonly colorSobre = colorSobre;
 
   protected readonly form = new FormGroup({
     nombre: new FormControl('', {
@@ -78,6 +83,10 @@ export class CuentaFormComponent implements OnInit {
       const { saldoInicial, ...resto } = this.cuenta;
       this.form.patchValue({ ...resto, saldo: (saldoInicial / 100).toFixed(2) });
     }
+  }
+
+  protected esColorLibre(): boolean {
+    return !this.colores.some((c) => c.valor === this.form.controls.color.value);
   }
 
   protected cerrar(): void {
