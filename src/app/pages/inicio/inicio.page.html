@@ -45,6 +45,17 @@
       </ion-item>
     </ion-list>
 
+    @if (avances().length > 0) {
+      <h3 class="titulo">Metas</h3>
+      <ion-list [inset]="true">
+        @for (avance of avances(); track avance.meta.id) {
+          <ion-item [button]="true" [detail]="false" routerLink="/cuentas/metas">
+            <app-avance-meta [avance]="avance" />
+          </ion-item>
+        }
+      </ion-list>
+    }
+
     @for (grupo of gruposConCuentas(); track grupo.titulo) {
       <h3 class="titulo">{{ grupo.titulo }}</h3>
       <ion-list [inset]="true">

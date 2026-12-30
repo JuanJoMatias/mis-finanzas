@@ -27,6 +27,14 @@ export const routes: Routes = [
         path: 'cuentas/reparto',
         loadComponent: () => import('./pages/reparto/reparto.page').then((m) => m.RepartoPage),
       },
+      {
+        path: 'cuentas/metas',
+        loadComponent: () => import('./pages/metas/metas.page').then((m) => m.MetasPage),
+      },
+      {
+        path: 'cuentas/respaldo',
+        loadComponent: () => import('./pages/respaldo/respaldo.page').then((m) => m.RespaldoPage),
+      },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },

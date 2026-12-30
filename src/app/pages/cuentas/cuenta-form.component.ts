@@ -112,7 +112,7 @@ export class CuentaFormComponent implements OnInit {
     if (this.datos.cuentaEnUso(cuenta.id)) {
       const aviso = await this.alertas.create({
         header: 'No se puede eliminar',
-        message: 'Esta cuenta ya tiene movimientos o reglas. Puedes archivarla.',
+        message: 'Esta cuenta ya tiene movimientos, reglas o metas. Puedes archivarla.',
         buttons: ['Entendido'],
       });
       await aviso.present();

@@ -145,6 +145,20 @@ describe('DatosService', () => {
     expect(servicio.cuentas()).toEqual([cuenta]);
   });
 
+  it('abre datos de la versión 1 y conserva todo', async () => {
+    const { metas, ...anterior } = { ...crearDatosIniciales(), version: 1, cuentas: [cuenta] };
+    storage.guardado = anterior as DatosApp;
+    const servicio = crearServicio();
+    await servicio.cargar();
+    expect(servicio.errorCarga()).toBe(false);
+    await servicio.guardarMovimiento(gasto);
+    expect(storage.guardado).toEqual({
+      ...crearDatosIniciales(),
+      cuentas: [cuenta],
+      movimientos: [gasto],
+    });
+  });
+
   it('no sobrescribe datos de una versión que no entiende', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     storage.guardado = { ...crearDatosIniciales(), version: 99 };

@@ -17,7 +17,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, gitBranch } from 'ionicons/icons';
+import { add, flag, gitBranch, save } from 'ionicons/icons';
 import { Cuenta } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
 import { SolesPipe } from '../../utils/dinero';
@@ -58,7 +58,7 @@ export class CuentasPage {
   );
 
   constructor() {
-    addIcons({ add, gitBranch, ...ICONOS_CUENTA });
+    addIcons({ add, flag, gitBranch, save, ...ICONOS_CUENTA });
   }
 
   protected async abrir(cuenta?: Cuenta): Promise<void> {

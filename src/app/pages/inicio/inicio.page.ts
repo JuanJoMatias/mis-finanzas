@@ -14,6 +14,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
+import { AvanceMetaComponent } from '../../components/avance-meta.component';
 import { DatosService } from '../../services/datos.service';
 import { SolesPipe } from '../../utils/dinero';
 import { hoy, nombreMes } from '../../utils/fechas';
@@ -23,6 +24,7 @@ import { ICONOS_CUENTA } from '../cuentas/opciones-cuenta';
 @Component({
   selector: 'app-inicio',
   imports: [
+    AvanceMetaComponent,
     RouterLink,
     SolesPipe,
     IonButton,
@@ -49,6 +51,7 @@ export class InicioPage {
   protected readonly gruposConCuentas = computed(() =>
     Object.values(this.grupos()).filter((g) => g.cuentas.length > 0),
   );
+  protected readonly avances = this.datos.avances;
   protected readonly tituloMes = computed(() => nombreMes(this.mes()));
   protected readonly resumen = computed(() =>
     resumirMes(this.datos.movimientos(), this.datos.cuentas(), this.mes(), 'propio'),
