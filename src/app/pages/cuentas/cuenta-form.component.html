@@ -1,0 +1,129 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cerrar()">Cancelar</ion-button>
+    </ion-buttons>
+    <ion-title>{{ cuenta ? 'Editar cuenta' : 'Nueva cuenta' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [strong]="true" [disabled]="form.invalid" (click)="guardar()">Guardar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="agrupado">
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <ion-list [inset]="true">
+      <ion-item>
+        <ion-input
+          formControlName="nombre"
+          label="Nombre"
+          labelPlacement="stacked"
+          placeholder="Ej. Cuenta principal"
+          autocapitalize="sentences"
+          [maxlength]="40"
+        />
+      </ion-item>
+      <ion-item>
+        <ion-input
+          formControlName="entidad"
+          label="Banco o entidad"
+          labelPlacement="stacked"
+          placeholder="Opcional. Sin números de tarjeta"
+          autocapitalize="sentences"
+          [maxlength]="40"
+        />
+      </ion-item>
+      <ion-item>
+        <ion-input
+          formControlName="destino"
+          label="¿Para qué la usas?"
+          labelPlacement="stacked"
+          placeholder="Ej. Gastos del mes"
+          autocapitalize="sentences"
+          [maxlength]="60"
+        />
+      </ion-item>
+    </ion-list>
+
+    <ion-list [inset]="true">
+      <ion-item>
+        <ion-select
+          formControlName="tipo"
+          label="Tipo"
+          interface="action-sheet"
+          cancelText="Cancelar"
+        >
+          @for (tipo of tipos; track tipo.valor) {
+            <ion-select-option [value]="tipo.valor">{{ tipo.nombre }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          formControlName="saldo"
+          class="ion-text-right"
+          label="Saldo inicial (S/)"
+          inputmode="decimal"
+          placeholder="0.00"
+          errorText="Escribe un monto como 1500 o 20.50"
+        />
+      </ion-item>
+    </ion-list>
+
+    <ion-list [inset]="true">
+      <ion-item>
+        <ion-label>
+          <p>Color</p>
+          <div class="opciones">
+            @for (color of colores; track color.valor) {
+              <button
+                type="button"
+                class="opcion"
+                [style.background]="color.valor"
+                [class.elegida]="form.controls.color.value === color.valor"
+                [attr.aria-label]="color.nombre"
+                [attr.aria-pressed]="form.controls.color.value === color.valor"
+                (click)="form.controls.color.setValue(color.valor)"
+              ></button>
+            }
+          </div>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <p>Ícono</p>
+          <div class="opciones">
+            @for (icono of iconos; track icono) {
+              <button
+                type="button"
+                class="opcion icono"
+                [class.elegida]="form.controls.icono.value === icono"
+                [attr.aria-label]="icono"
+                [attr.aria-pressed]="form.controls.icono.value === icono"
+                (click)="form.controls.icono.setValue(icono)"
+              >
+                <ion-icon [name]="icono" />
+              </button>
+            }
+          </div>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </form>
+
+  @if (cuenta; as actual) {
+    <ion-list [inset]="true">
+      <ion-item [button]="true" [detail]="false" (click)="cambiarArchivada(actual)">
+        <ion-label color="primary">
+          {{ actual.archivada ? 'Restaurar cuenta' : 'Archivar cuenta' }}
+        </ion-label>
+      </ion-item>
+      <ion-item [button]="true" [detail]="false" (click)="eliminar(actual)">
+        <ion-label color="danger">Eliminar cuenta</ion-label>
+      </ion-item>
+    </ion-list>
+  }
+</ion-content>

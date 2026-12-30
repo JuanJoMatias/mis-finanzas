@@ -93,6 +93,18 @@ describe('DatosService', () => {
     expect(storage.guardado?.cuentas.map((c) => c.id)).toEqual(['c1', 'c2']);
   });
 
+  it('elimina una cuenta sin uso, pero no una con movimientos', async () => {
+    const servicio = crearServicio();
+    await servicio.cargar();
+    await servicio.guardarCuenta(cuenta);
+    await servicio.guardarCuenta({ ...cuenta, id: 'c2' });
+    await servicio.guardarMovimiento(gasto);
+
+    await servicio.eliminarCuenta('c2');
+    await expect(servicio.eliminarCuenta('c1')).rejects.toThrow();
+    expect(servicio.cuentas().map((c) => c.id)).toEqual(['c1']);
+  });
+
   it('elimina movimientos', async () => {
     const servicio = crearServicio();
     await servicio.cargar();

@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { crearDatosIniciales, VERSION_DATOS } from '../models/datos-iniciales';
 import { Cuenta, DatosApp, Movimiento, ReglaReparto } from '../models/finanzas.model';
+import { calcularSaldos } from '../utils/saldos';
 import { StorageService } from './storage.service';
 
 type Coleccion = 'cuentas' | 'movimientos' | 'reglas';
@@ -18,6 +19,7 @@ export class DatosService {
   readonly categorias = computed(() => this.datos().categorias);
   readonly movimientos = computed(() => this.datos().movimientos);
   readonly reglas = computed(() => this.datos().reglas);
+  readonly saldos = computed(() => calcularSaldos(this.cuentas(), this.movimientos()));
 
   /** Se ejecuta una vez, antes de mostrar la app. */
   async cargar(): Promise<void> {
@@ -40,6 +42,18 @@ export class DatosService {
     return this.guardarEn('cuentas', cuenta);
   }
 
+  /** Una cuenta con movimientos o reglas no se elimina: se archiva para no perder el historial. */
+  cuentaEnUso(id: string): boolean {
+    return usaCuenta(this.datos(), id);
+  }
+
+  eliminarCuenta(id: string): Promise<void> {
+    return this.cambiar((datos) => {
+      if (usaCuenta(datos, id)) throw new Error('La cuenta está en uso');
+      return { ...datos, cuentas: datos.cuentas.filter((c) => c.id !== id) };
+    });
+  }
+
   guardarMovimiento(movimiento: Movimiento): Promise<void> {
     return this.guardarEn('movimientos', movimiento);
   }
@@ -53,11 +67,6 @@ export class DatosService {
 
   guardarRegla(regla: ReglaReparto): Promise<void> {
     return this.guardarEn('reglas', regla);
-  }
-
-  /** Borra todo y vuelve a los datos iniciales. */
-  reiniciar(): Promise<void> {
-    return this.cambiar(() => crearDatosIniciales());
   }
 
   /** Reemplaza el elemento con el mismo id o, si no existe, lo agrega. */
@@ -88,4 +97,14 @@ export class DatosService {
     this.cola = resultado.catch(() => undefined);
     return resultado;
   }
+}
+
+function usaCuenta(datos: DatosApp, id: string): boolean {
+  return (
+    datos.movimientos.some((m) =>
+      m.tipo === 'transferencia'
+        ? m.cuentaOrigenId === id || m.cuentaDestinoId === id
+        : m.cuentaId === id,
+    ) || datos.reglas.some((r) => r.partes.some((p) => p.cuentaId === id))
+  );
 }

@@ -8,3 +8,23 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Listas agrupadas al estilo de Ajustes de iPhone: tarjetas más claras que el fondo. */
+:root {
+  --fondo-agrupado: #f2f2f7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo-agrupado: #000;
+  }
+
+  :root.ios {
+    --ion-item-background: #1c1c1e;
+  }
+}
+
+ion-content.agrupado,
+ion-content.agrupado ion-header.header-collapse-condense ion-toolbar.agrupado {
+  --background: var(--fondo-agrupado);
+}

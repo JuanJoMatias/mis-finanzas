@@ -1,0 +1,74 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Cuentas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Nueva cuenta" (click)="abrir()">
+        <ion-icon slot="icon-only" name="add" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="agrupado">
+  <ion-header collapse="condense">
+    <ion-toolbar class="agrupado">
+      <ion-title size="large">Cuentas</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  @for (grupo of grupos(); track grupo.titulo) {
+    <div class="grupo">
+      <span>{{ grupo.titulo }}</span>
+      <strong>{{ grupo.total | soles }}</strong>
+    </div>
+    <ng-container
+      [ngTemplateOutlet]="lista"
+      [ngTemplateOutletContext]="{ $implicit: grupo.cuentas }"
+    />
+  } @empty {
+    <div class="vacio">
+      <h2>Aún no tienes cuentas activas</h2>
+      <p>Agrega tus tarjetas, tu efectivo y tus ahorros para ver cuánto tienes en cada uno.</p>
+      <ion-button (click)="abrir()">Crear cuenta</ion-button>
+    </div>
+  }
+
+  @if (archivadas().length > 0) {
+    <ion-button
+      class="ver-archivadas"
+      fill="clear"
+      size="small"
+      (click)="verArchivadas.set(!verArchivadas())"
+    >
+      {{ verArchivadas() ? 'Ocultar' : 'Ver' }} archivadas ({{ archivadas().length }})
+    </ion-button>
+    @if (verArchivadas()) {
+      <ng-container
+        [ngTemplateOutlet]="lista"
+        [ngTemplateOutletContext]="{ $implicit: archivadas() }"
+      />
+    }
+  }
+</ion-content>
+
+<ng-template #lista let-cuentas>
+  <ion-list [inset]="true">
+    @for (cuenta of cuentas; track cuenta.id) {
+      <ion-item [button]="true" [detail]="false" (click)="abrir(cuenta)">
+        <div slot="start" class="icono" [style.background]="cuenta.color">
+          <ion-icon [name]="cuenta.icono" aria-hidden="true" />
+        </div>
+        <ion-label>
+          <h2>{{ cuenta.nombre }}</h2>
+          @if (cuenta.entidad || cuenta.destino) {
+            <p>
+              {{ cuenta.entidad }}{{ cuenta.entidad && cuenta.destino ? ' · ' : ''
+              }}{{ cuenta.destino }}
+            </p>
+          }
+        </ion-label>
+        <ion-note slot="end" class="saldo">{{ saldos().get(cuenta.id) ?? 0 | soles }}</ion-note>
+      </ion-item>
+    }
+  </ion-list>
+</ng-template>
