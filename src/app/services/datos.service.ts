@@ -16,6 +16,9 @@ export class DatosService {
   private readonly datos = signal<DatosApp>(crearDatosIniciales());
   private cargado = false;
   private cola: Promise<void> = Promise.resolve();
+  /** Dónde se guarda cada cambio: en el dispositivo o, con sesión abierta, en la nube. */
+  private guardar: (antes: DatosApp, despues: DatosApp) => Promise<void> | void = (_, despues) =>
+    this.storage.guardar(despues);
 
   /** Copia completa, para el respaldo. */
   readonly todo = this.datos.asReadonly();
@@ -28,7 +31,20 @@ export class DatosService {
   readonly avances = computed(() => calcularAvances(this.datos().metas, this.saldos()));
   readonly grupos = computed(() => agruparCuentas(this.cuentas(), this.saldos()));
 
-  /** Se ejecuta una vez, antes de mostrar la app. */
+  /** Muestra los datos que llegan de la nube; desde entonces los cambios se guardan ahí. */
+  recibir(datos: DatosApp, guardar: (antes: DatosApp, despues: DatosApp) => void): void {
+    try {
+      this.datos.set(migrar(datos));
+      this.guardar = guardar;
+      this.cargado = true;
+    } catch (error) {
+      console.error('La nube tiene datos de una versión más nueva', error);
+      this.cargado = false;
+      this.errorCarga.set(true);
+    }
+  }
+
+  /** Abre los datos del dispositivo (modo invitado). */
   async cargar(): Promise<void> {
     try {
       const guardados = await this.storage.leer();
@@ -126,8 +142,9 @@ export class DatosService {
         // Evita sobrescribir datos que existen pero no se pudieron leer.
         throw new Error('Los datos no están cargados');
       }
-      const nuevos = cambio(this.datos());
-      await this.storage.guardar(nuevos);
+      const antes = this.datos();
+      const nuevos = cambio(antes);
+      await this.guardar(antes, nuevos);
       this.datos.set(nuevos);
     });
     this.cola = resultado.catch(() => undefined);

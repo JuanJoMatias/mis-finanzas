@@ -1,10 +1,19 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { SesionService } from './services/sesion.service';
 import { TabsPage } from './tabs/tabs.page';
 
 export const routes: Routes = [
   {
+    path: 'bienvenida',
+    loadComponent: () => import('./pages/bienvenida/bienvenida.page').then((m) => m.BienvenidaPage),
+  },
+  {
     path: '',
     component: TabsPage,
+    canActivate: [
+      () => (inject(SesionService).debeElegir() ? inject(Router).parseUrl('/bienvenida') : true),
+    ],
     children: [
       {
         path: 'inicio',
@@ -34,6 +43,10 @@ export const routes: Routes = [
       {
         path: 'cuentas/respaldo',
         loadComponent: () => import('./pages/respaldo/respaldo.page').then((m) => m.RespaldoPage),
+      },
+      {
+        path: 'cuentas/sesion',
+        loadComponent: () => import('./pages/sesion/sesion.page').then((m) => m.SesionPage),
       },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],

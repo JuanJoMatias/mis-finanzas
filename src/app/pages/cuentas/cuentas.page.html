@@ -44,6 +44,13 @@
         <ion-label>Metas de ahorro</ion-label>
       </ion-item>
     }
+    @if (sesion.disponible) {
+      <ion-item [button]="true" routerLink="/cuentas/sesion">
+        <ion-icon slot="start" name="cloud" color="primary" aria-hidden="true" />
+        <ion-label>Sincronización</ion-label>
+        <ion-note slot="end">{{ sesion.usuario() ? 'Activa' : 'Invitado' }}</ion-note>
+      </ion-item>
+    }
     <ion-item [button]="true" routerLink="/cuentas/respaldo">
       <ion-icon slot="start" name="save" color="primary" aria-hidden="true" />
       <ion-label>Respaldo y exportar</ion-label>

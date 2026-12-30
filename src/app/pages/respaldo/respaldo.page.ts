@@ -14,6 +14,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { DatosService } from '../../services/datos.service';
+import { SesionService } from '../../services/sesion.service';
 import { crearExcel, crearPdf, descargar } from '../../utils/exportar';
 import { hoy, nombreMes } from '../../utils/fechas';
 import { crearReporte, mesesConMovimientos } from '../../utils/reporte';
@@ -45,8 +46,13 @@ import { crearRespaldo, leerRespaldo, RespaldoInvalido } from '../../utils/respa
     </ion-header>
     <ion-content class="agrupado">
       <p class="ayuda">
-        Tus datos viven solo en este dispositivo. Si lo pierdes o borras los datos del navegador, se
-        pierden. Guarda un respaldo cada cierto tiempo en otro lugar.
+        @if (sesion.usuario()) {
+          Tus datos están en tu cuenta de Google. Un respaldo te sirve si borras algo por error: al
+          importarlo, reemplaza los datos en todos tus dispositivos.
+        } @else {
+          Tus datos viven solo en este dispositivo. Si lo pierdes o borras los datos del navegador,
+          se pierden. Guarda un respaldo cada cierto tiempo en otro lugar.
+        }
       </p>
       <ion-list [inset]="true">
         <ion-item [button]="true" [detail]="false" (click)="exportar()">
@@ -109,6 +115,7 @@ import { crearRespaldo, leerRespaldo, RespaldoInvalido } from '../../utils/respa
 })
 export class RespaldoPage {
   private readonly datos = inject(DatosService);
+  protected readonly sesion = inject(SesionService);
   private readonly alertas = inject(AlertController);
 
   protected readonly mensaje = signal<{ texto: string; error: boolean } | null>(null);

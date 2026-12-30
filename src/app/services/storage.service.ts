@@ -4,7 +4,7 @@ import { DatosApp } from '../models/finanzas.model';
 
 const CLAVE = 'datos';
 
-/** Único lugar que sabe dónde se guardan los datos (hoy IndexedDB, mañana quizá SQLite). */
+/** Datos del modo invitado, guardados solo en este dispositivo. */
 @Injectable({ providedIn: 'root' })
 export class StorageService {
   private readonly db = new Storage({
@@ -24,5 +24,9 @@ export class StorageService {
 
   async guardar(datos: DatosApp): Promise<void> {
     await (await this.db).set(CLAVE, datos);
+  }
+
+  async borrar(): Promise<void> {
+    await (await this.db).remove(CLAVE);
   }
 }

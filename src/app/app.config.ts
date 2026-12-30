@@ -9,7 +9,7 @@ import { provideRouter, RouteReuseStrategy } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { routes } from './app.routes';
-import { DatosService } from './services/datos.service';
+import { SesionService } from './services/sesion.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,6 +19,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // Permite abrir la app sin conexión. En desarrollo se apaga para ver siempre los cambios.
     provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() }),
-    provideAppInitializer(() => inject(DatosService).cargar()),
+    provideAppInitializer(() => inject(SesionService).iniciar()),
   ],
 };

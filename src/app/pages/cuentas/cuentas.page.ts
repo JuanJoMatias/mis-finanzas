@@ -17,9 +17,10 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, flag, gitBranch, save } from 'ionicons/icons';
+import { add, cloud, flag, gitBranch, save } from 'ionicons/icons';
 import { Cuenta } from '../../models/finanzas.model';
 import { DatosService } from '../../services/datos.service';
+import { SesionService } from '../../services/sesion.service';
 import { colorSobre } from '../../utils/color';
 import { SolesPipe } from '../../utils/dinero';
 import { CuentaFormComponent } from './cuenta-form.component';
@@ -49,6 +50,7 @@ import { ICONOS_CUENTA } from './opciones-cuenta';
 })
 export class CuentasPage {
   private readonly datos = inject(DatosService);
+  protected readonly sesion = inject(SesionService);
   private readonly modales = inject(ModalController);
 
   protected readonly colorSobre = colorSobre;
@@ -60,7 +62,7 @@ export class CuentasPage {
   );
 
   constructor() {
-    addIcons({ add, flag, gitBranch, save, ...ICONOS_CUENTA });
+    addIcons({ add, cloud, flag, gitBranch, save, ...ICONOS_CUENTA });
   }
 
   protected async abrir(cuenta?: Cuenta): Promise<void> {

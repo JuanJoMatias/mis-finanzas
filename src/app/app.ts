@@ -10,7 +10,7 @@ import { DatosService } from './services/datos.service';
       @if (datos.errorCarga()) {
         <ion-content class="ion-padding">
           <h1>No se pudieron leer tus datos</h1>
-          <p>No se ha borrado nada. Cierra la app y vuelve a abrirla.</p>
+          <p>No se ha borrado nada. Cierra la app y vuelve a abrirla con internet.</p>
         </ion-content>
       } @else {
         <ion-router-outlet />
